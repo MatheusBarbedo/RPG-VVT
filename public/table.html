@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mesa</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/theme.css" />
+
+  <style>
+    .content.table-content{ width: 100%; margin: 0; padding: 14px; }
+
+    .table-layout{
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .stack{ display:flex; flex-direction:column; gap: 12px; }
+
+    .compact .card-body{ padding: 12px; }
+    .compact .card-header{ padding: 12px; }
+    .compact h2{ font-size: 14px; }
+
+    .chat-box{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      max-height: 220px;
+      overflow: auto;
+      padding: 10px 12px;
+    }
+
+    .table-right .card-body{ padding: 0; }
+
+    .scene-frame{
+      width: 100%;
+      height: calc(100vh - var(--topbar-h) - 28px);
+      max-height: calc(100vh - var(--topbar-h) - 28px);
+      border: 0;
+      border-radius: 14px;
+      display:block;
+      background: #0b1220;
+    }
+
+    @media (max-width: 1100px){
+      .table-layout{ grid-template-columns: 1fr; }
+      .scene-frame{ height: 70vh; max-height: 70vh; }
+    }
+  
+    body.player-view .sidebar{ display:none !important; }
+    body.player-view .table-left{ display:none !important; }
+    body.player-view .table-layout{ grid-template-columns: 1fr !important; }
+    body.player-view .content.table-content{ padding: 0 !important; }
+    body.player-view .scene-frame{ height: calc(100vh - var(--topbar-h) - 2px) !important; border-radius: 0 !important; }
+</style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="font-weight:900;">Mesa</div>
+        <div class="right">
+          <span id="roleBadge" class="badge">Role: —</span>
+        </div>
+      </header>
+
+      <div class="content table-content">
+        <section class="table-layout">
+
+          <div class="table-left">
+            <div class="stack">
+              <div class="card compact">
+                <div class="card-header">
+                  <h2 id="tableTitle">Lobby</h2>
+                </div>
+                <div class="card-body" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <span style="color:var(--muted);font-size:12px;">Online + chat + cenário ativo</span>
+                  <a class="btn btn-secondary" href="/">Voltar</a>
+                </div>
+              </div>
+
+              <div class="card compact">
+                <div class="card-header"><h2>Online</h2></div>
+                <div class="card-body">
+                  <div id="onlineList" class="list"></div>
+                  <div id="onlineEmpty" class="empty-state hidden">Ninguém online.</div>
+                </div>
+              </div>
+
+              <div class="card compact">
+                <div class="card-header"><h2>Chat</h2></div>
+                <div class="card-body">
+                  <div id="chatMessages" class="chat-box"></div>
+
+                  <div class="field" style="margin-top:10px;margin-bottom:10px;">
+                    <div class="label">Mensagem</div>
+                    <input id="chatInput" class="input" placeholder="Digite... (/roll 1d20+5)" />
+                  </div>
+
+                  <button id="btnSendChat" class="btn btn-primary" style="width:100%;">Enviar</button>
+
+                  <div style="margin-top:8px;color:var(--muted);font-size:12px;">
+                    <span class="kbd">/roll 1d20+5</span> • <span class="kbd">adv</span>/<span class="kbd">dis</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card compact">
+                <div class="card-header"><h2>Cenário</h2></div>
+                <div class="card-body">
+                  <div class="field" style="margin-bottom:10px;">
+                    <div class="label">Cenário ativo (GM)</div>
+                    <select id="activeSceneSelect" class="input"></select>
+                  </div>
+                  <button id="btnSetActive" class="btn btn-primary" style="width:100%;">Definir para todos</button>
+                  <div id="noSceneHint" class="empty-state mt-16 hidden">Nenhum cenário ativo.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-right">
+            <div class="card">
+              <div class="card-header">
+                <h2>Cenário</h2>
+                <div class="scene-toolbar">
+                  <span id="sceneStatus" class="badge">—</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <iframe id="sceneFrame" class="scene-frame" src="about:blank"></iframe>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/ui.js"></script>
+  <script src="./assets/js/sidebar.js"></script>
+  <script src="./assets/js/table.js"></script>
+
+  <script>
+    (function(){
+      const cid = new URLSearchParams(location.search).get('id');
+      Sidebar.render(document.getElementById('sidebar'), { active: 'table', campaignId: cid });
+    })();
+  </script>
+</body>
+</html>

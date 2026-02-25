@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campanha</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/theme.css" />
+
+  <style>
+    .content{ width:100%; max-width:none; }
+    .camp-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; align-items:start; }
+    .camp-grid-2{ display:grid; grid-template-columns: 1fr; gap:14px; margin-top:14px; }
+    .chat-box{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      max-height: 320px;
+      overflow: auto;
+      padding: 10px 12px;
+    }
+    @media (max-width: 1100px){
+      .camp-grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="font-weight:900;" id="campTitle">Campanha</div>
+        <div class="right">
+          <span id="roleBadge" class="badge">Role: —</span>
+          <span id="joinCodeBadge" class="badge">Código: —</span>
+          <button id="btnExportCamp" class="btn">Exportar</button>
+          <label class="btn">
+            Importar
+            <input id="fileImportCamp" type="file" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </header>
+
+      <div class="content" style="padding:14px;">
+        <section class="camp-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Membros</h2>
+            </div>
+            <div class="card-body">
+              <div id="membersList" class="list"></div>
+
+              <div class="card mt-16" style="box-shadow:none;">
+                <div class="card-header"><h2>Banidos</h2></div>
+                <div class="card-body">
+                  <div id="bansEmpty" class="empty-state">Sem banidos.</div>
+                  <div id="bansList" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Handouts</h2>
+              <div class="card-actions" style="display:flex;gap:10px;">
+                <button id="btnNewFolder" class="btn btn-secondary">Nova pasta</button>
+                <button id="btnNewHandout" class="btn btn-primary">Novo handout</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="field">
+                  <div class="label">Pasta</div>
+                  <select id="folderSelect" class="input"></select>
+                </div>
+                <div class="field">
+                  <div class="label">Handout</div>
+                  <select id="handoutSelect" class="input"></select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label">Título</div>
+                <input id="handoutTitle" class="input" />
+              </div>
+
+              <div class="field">
+                <div class="label">Conteúdo (markdown/texto)</div>
+                <textarea id="handoutContent" class="textarea" placeholder="links, notas, imagens (cole URL), etc."></textarea>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button id="btnSaveHandout" class="btn btn-primary">Salvar</button>
+                <button id="btnDeleteHandout" class="btn btn-danger">Deletar</button>
+              </div>
+
+              <div style="margin-top:8px;color:var(--muted);font-size:12px;">
+                (MVP) Handouts editáveis apenas pelo GM. Jogadores podem ler.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="camp-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Chat</h2>
+            </div>
+            <div class="card-body">
+              <div id="chatMessages" class="chat-box"></div>
+
+              <div class="row" style="margin-top:12px;">
+                <div class="field" style="margin:0;">
+                  <div class="label">Mensagem</div>
+                  <input id="chatInput" class="input" placeholder="Digite... (/roll 1d20+5)" />
+                  <div style="margin-top:6px;color:var(--muted);font-size:12px;">
+                    Comandos: <span class="kbd">/roll 1d20+5</span> • <span class="kbd">/roll 2d6</span> • <span class="kbd">adv</span>/<span class="kbd">dis</span>
+                  </div>
+                </div>
+                <div class="field" style="margin:0;display:flex;align-items:flex-end;">
+                  <button id="btnSendChat" class="btn btn-primary" style="width:100%;">Enviar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/ui.js"></script>
+  <script src="./assets/js/sidebar.js"></script>
+  <script src="./assets/js/campaign.js"></script>
+  <script>
+    (function(){
+      const cid = new URLSearchParams(location.search).get('id');
+      Sidebar.render(document.getElementById('sidebar'), { active: 'campaign', campaignId: cid });
+    })();
+  </script>
+</body>
+</html>

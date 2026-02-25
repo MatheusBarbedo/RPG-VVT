@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cenário</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/theme.css" />
+
+  <style>
+    body.embed .sidebar { display:none !important; }
+    body.embed .topbar { display:none !important; }
+    body.embed .content { width:100% !important; margin:0 !important; padding:0 !important; }
+    body.embed .main { width:100% !important; }
+
+    html, body { height:100%; }
+    body.embed { overflow:hidden; }
+
+    .board-card .card-body{ padding: 0; }
+    .board-shell{
+      height: calc(100vh - var(--topbar-h) - 30px);
+      min-height: 520px;
+      background: #0b1220;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+    body.embed .board-shell{
+      height: 100vh;
+      min-height: 0;
+      border-radius: 0;
+    }
+
+    canvas#canvas{ width:100%; height:100%; display:block; }
+
+    .scene-toolbar{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .toolbar-group{
+      display:flex;
+      gap:10px;
+      align-items:flex-end;
+      flex-wrap:wrap;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .toolbar-group .field{ margin:0; }
+    .toolbar-group .input{ min-width: 180px; }
+    .toolbar-mini{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .checks{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding-bottom: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .checks label{ display:flex; gap:8px; align-items:center; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="font-weight:900;" id="sceneTitle">Cenário</div>
+        <div class="right">
+          <span class="badge">RT: <span id="rtStatus">offline</span></span>
+          <span class="badge" id="userBadgeTop">—</span>
+        </div>
+      </header>
+
+      <div class="content" style="width:100%; max-width:none; padding:14px;">
+        <section class="card board-card">
+          <div class="card-header">
+            <h2>Board</h2>
+            <div class="scene-toolbar">
+              <div class="toolbar-group toolbar-mini">
+                <button id="btnAddToken" class="btn btn-secondary">Adicionar token</button>
+
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  Upload mapa
+                  <input id="fileMap" type="file" accept="image/*" style="display:none;" />
+                </label>
+
+                <button id="btnSaveScene" class="btn btn-primary">Salvar</button>
+              </div>
+
+              <div class="toolbar-group">
+                <div class="field" style="min-width:220px;">
+                  <div class="label">Ferramenta</div>
+                  <select id="toolSelect" class="input">
+                    <option value="select">Selecionar/Arrastar</option>
+                    <option value="ruler">Régua/Medir</option>
+                    <option value="draw">Desenhar</option>
+                    <option value="fog">Fog of War (GM)</option>
+                    <option value="ping">Ping</option>
+                  </select>
+                </div>
+
+                <div class="field" style="min-width:200px;">
+                  <div class="label">Draw</div>
+                  <select id="drawMode" class="input">
+                    <option value="pen">Caneta</option>
+                    <option value="rect">Retângulo</option>
+                    <option value="circle">Círculo</option>
+                    <option value="text">Texto</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="toolbar-group">
+                <div class="field" style="min-width:120px;">
+                  <div class="label">Grid</div>
+                  <input id="gridSize" class="input" type="number" min="10" max="200" />
+                </div>
+
+                <div class="checks">
+                  <label><input id="gridEnabled" type="checkbox"> Ativo</label>
+                  <label><input id="snapEnabled" type="checkbox"> Snap</label>
+                </div>
+              </div>
+
+              <div class="toolbar-group">
+                <div class="field" style="min-width:240px;">
+                  <div class="label">Snapshots (GM)</div>
+                  <select id="snapList" class="input"></select>
+                </div>
+                <button id="btnMakeSnap" class="btn btn-secondary">Criar</button>
+                <button id="btnRestoreSnap" class="btn btn-secondary">Restaurar</button>
+              </div>
+
+              <div class="toolbar-group">
+                <div class="field" style="min-width:240px;">
+                  <div class="label">Token (imagem)</div>
+                  <div class="toolbar-mini">
+                    <label class="btn btn-secondary" style="cursor:pointer;">
+                      Upload
+                      <input id="fileTokenImg" type="file" accept="image/*" style="display:none;" />
+                    </label>
+                    <button id="btnSetOwnerMe" class="btn btn-secondary">Meus tokens</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div style="padding:14px;">
+              <div class="field">
+                <div class="label">Nome do cenário</div>
+                <input id="sceneName" class="input" placeholder="Ex: Floresta Sombria" />
+              </div>
+            </div>
+
+            <div class="board-shell">
+              <canvas id="canvas" width="1400" height="900"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/ui.js"></script>
+  <script src="./assets/js/sidebar.js"></script>
+
+  <script>
+    (function(){
+      const qs = new URLSearchParams(location.search);
+      const isEmbed = qs.get('embed') === '1';
+      if (isEmbed) document.body.classList.add('embed');
+
+      if (!isEmbed) {
+        const cid = (() => { try { return JSON.parse(localStorage.getItem('vtt_campaign')||'null')?.id || ''; } catch { return ''; }})();
+        Sidebar.render(document.getElementById('sidebar'), { active: 'table', campaignId: cid });
+      } else {
+        const sb = document.getElementById('sidebar');
+        if (sb) sb.remove();
+      }
+
+      try {
+        const u = JSON.parse(localStorage.getItem('vtt_user') || 'null');
+        const badge = document.getElementById('userBadgeTop');
+        if (badge) badge.textContent = u?.username || 'Não logado';
+      } catch {}
+    })();
+  </script>
+
+  <script src="./assets/js/scene.js"></script>
+</body>
+</html>

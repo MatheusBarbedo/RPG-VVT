@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RPG VTT - Ficha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🧾</div>
+        <div class="brand-text">
+          <div class="brand-title">Ficha</div>
+          <div class="brand-subtitle"><a href="/" class="kbd">voltar</a></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSave" class="btn btn-primary">Salvar</button>
+        <button id="btnExport" class="btn btn-secondary">Exportar JSON</button>
+        <label class="btn btn-secondary file-btn">
+          Importar JSON
+          <input id="fileImport" type="file" accept="application/json" />
+        </label>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="title">Carregando...</h2>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="field">
+              <div class="label">Nome da ficha</div>
+              <input id="sheetName" class="input" />
+            </div>
+            <div class="field">
+              <div class="label">Sistema</div>
+              <input id="system" class="input" placeholder="Custom / D&D / Tormenta..." />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <div class="label">Jogador</div>
+              <input id="playerName" class="input" />
+            </div>
+            <div class="field">
+              <div class="label">Personagem</div>
+              <input id="characterName" class="input" />
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Atributos</h2>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="field"><div class="label">FOR</div><input id="attr_FOR" type="number" class="input"/></div>
+                <div class="field"><div class="label">DES</div><input id="attr_DES" type="number" class="input"/></div>
+              </div>
+              <div class="row">
+                <div class="field"><div class="label">CON</div><input id="attr_CON" type="number" class="input"/></div>
+                <div class="field"><div class="label">INT</div><input id="attr_INT" type="number" class="input"/></div>
+              </div>
+              <div class="row">
+                <div class="field"><div class="label">SAB</div><input id="attr_SAB" type="number" class="input"/></div>
+                <div class="field"><div class="label">CAR</div><input id="attr_CAR" type="number" class="input"/></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Pontos de Vida</h2>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="field"><div class="label">Atual</div><input id="hp_current" type="number" class="input"/></div>
+                <div class="field"><div class="label">Máximo</div><input id="hp_max" type="number" class="input"/></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Notas</h2>
+            </div>
+            <div class="card-body">
+              <textarea id="notes" class="textarea" placeholder="história, habilidades, magia, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Inventário</h2>
+              <div class="card-actions">
+                <button id="btnAddItem" class="btn btn-secondary">Adicionar item</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="invList" class="list"></div>
+              <div id="invEmpty" class="empty-state hidden">Sem itens.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/ui.js"></script>
+  <script src="./assets/js/sheet.js"></script>
+</body>
+</html>

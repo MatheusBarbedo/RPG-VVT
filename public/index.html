@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RPG VTT - Lobby</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/theme.css" />
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div style="font-weight:900;">Lobby</div>
+        <div class="right">
+          <span id="userBadgeTop" class="badge">Não logado</span>
+          <button id="btnOpenAuthTop" class="btn btn-primary">Login</button>
+          <button id="btnLogoutTop" class="btn btn-danger hidden">Sair</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Campanhas</h2>
+              <div class="card-actions">
+                <button id="btnOpenCampaigns" class="btn btn-primary" disabled>Gerenciar</button>
+                <button id="btnClearCampaign" class="btn btn-secondary hidden">Usar pessoal</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="campaignsEmpty" class="empty-state">Faça login para ver campanhas.</div>
+              <div id="campaignsList" class="list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Cenários <span id="sceneScope" class="badge">Pessoal</span></h2>
+              <div class="card-actions">
+                <button id="btnNewScene" class="btn btn-primary" disabled>Novo cenário</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="scenesEmpty" class="empty-state">Faça login para ver seus cenários.</div>
+              <div id="scenesList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card mt-16">
+          <div class="card-header">
+            <h2>Fichas (por usuário)</h2>
+            <div class="card-actions">
+              <button id="btnNewSheet" class="btn btn-primary" disabled>Nova ficha</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="sheetsEmpty" class="empty-state">Faça login para ver suas fichas.</div>
+            <div id="sheetsList" class="list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Auth modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Login / Cadastro</div>
+        <button class="btn btn-secondary" id="btnCloseAuth">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="field">
+            <div class="label">Usuário</div>
+            <input id="authUser" class="input" placeholder="ex: matheus" />
+          </div>
+          <div class="field">
+            <div class="label">Senha</div>
+            <input id="authPass" class="input" type="password" placeholder="mín 4" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+          <button id="btnLogin" class="btn btn-primary">Entrar</button>
+          <button id="btnRegister" class="btn btn-secondary">Cadastrar</button>
+        </div>
+
+        <div style="margin-top:10px;color:var(--muted);font-size:12px;">
+          (MVP) Auth simples com JWT + bcrypt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign modal -->
+  <div id="campModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Campanhas</div>
+        <button class="btn btn-secondary" id="btnCloseCamp">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="box-shadow:none;">
+          <div class="card-header">
+            <h2>Criar campanha</h2>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <div class="label">Nome</div>
+              <input id="newCampName" class="input" placeholder="Mesa de sábado" />
+            </div>
+            <button id="btnCreateCamp" class="btn btn-primary">Criar</button>
+          </div>
+        </div>
+
+        <div class="card mt-16" style="box-shadow:none;">
+          <div class="card-header">
+            <h2>Entrar em campanha</h2>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <div class="label">Código</div>
+              <input id="joinCode" class="input" placeholder="AB12CD34" />
+            </div>
+            <button id="btnJoinCamp" class="btn btn-secondary">Entrar</button>
+            <div style="margin-top:8px;color:var(--muted);font-size:12px;">
+              O mestre te manda o código.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/ui.js"></script>
+  <script src="./assets/js/sidebar.js"></script>
+  <script src="./assets/js/lobby.js"></script>
+
+  <script>
+    (function () {
+      try {
+        const u = JSON.parse(localStorage.getItem('vtt_user') || 'null');
+        const authed = !!localStorage.getItem('vtt_token') && u;
+
+        document.getElementById('userBadgeTop').textContent = authed ? u.username : 'Não logado';
+        document.getElementById('btnLogoutTop').classList.toggle('hidden', !authed);
+        document.getElementById('btnOpenAuthTop').classList.toggle('hidden', !!authed);
+
+        Sidebar.render(document.getElementById('sidebar'), { active: 'home' });
+
+        document.getElementById('btnOpenAuthTop').onclick = () => openModal('authModal');
+        document.getElementById('btnLogoutTop').onclick = () => {
+          Api.clearToken();
+          localStorage.removeItem('vtt_user');
+          localStorage.removeItem('vtt_campaign');
+          location.reload();
+        };
+
+        // hide modals initially
+        closeModal('authModal');
+        closeModal('campModal');
+      } catch { }
+    })();
+  </script>
+</body>
+</html>
