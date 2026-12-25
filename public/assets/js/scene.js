@@ -1,4 +1,3 @@
-\
 const sceneId = qs('id');
 const sceneTitle = document.getElementById('sceneTitle');
 const sceneName = document.getElementById('sceneName');
